@@ -1,0 +1,819 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EASY BUDGET PLANNER</title>
+<style>
+:root { --sidebar-bg:#101817;--sidebar-ink:#ffffff;--sidebar-active:#087f68;
+ --accent:#087f68;--soft:#e1f2eb;
+ --bg:#f2f5ef;--card:#fffefa;
+ --ink:#203b38;--muted:#82918a;
+ --line:#dce5dc;--danger:#c65d4c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:Arial,sans-serif;font-size:13px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--card);
+ border-right:1px solid var(--line);padding:22px 15px;
+ flex-shrink:0}
+.brand{font-size:25px;font-weight:800;letter-spacing:2px;line-height:1.25}
+.brand-edit{display:block;width:100%;height:52px;min-height:52px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;padding:0;border:0;background:transparent;color:inherit;font-family:Arial,sans-serif;font-size:20px;font-weight:800;letter-spacing:1.2px;line-height:1.12;outline:none;border-radius:4px}
+.brand-edit:focus{outline:1px dashed var(--accent);background:var(--soft)}
+.brand-sub-edit{display:block;width:100%;margin-top:4px;padding:2px 0;border:0;background:transparent;color:var(--muted);font:inherit;font-size:9px;letter-spacing:2px;outline:none;border-radius:4px}
+.brand-sub-edit:focus{outline:1px dashed var(--accent);background:var(--soft)}
+.profile{margin:25px 0;padding:12px;background:var(--bg);
+ border-radius:10px}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:transparent;text-align:left;
+ padding:12px;border-radius:8px;color:var(--ink)}
+.nav button.active,.nav button:hover{background:var(--soft);
+ color:var(--accent);font-weight:bold}
+.main{flex:1;padding:30px;min-width:0}
+.top{display:flex;justify-content:space-between;
+ align-items:center;gap:12px;margin-bottom:25px}
+h1{font-size:27px;margin:0 0 7px}
+h2{font-size:17px;margin:0 0 15px}
+h3{font-size:13px}
+.muted{color:var(--muted);font-size:11px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);
+ gap:13px;margin-bottom:16px}
+.card,.panel{background:var(--card);border:1px solid var(--line);
+ border-radius:13px;padding:18px}
+.card strong{display:block;font-size:23px;margin:13px 0}
+.green{color:var(--accent)}
+.red{color:var(--danger)}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:15px}
+.panel{margin-bottom:15px}
+input,select,textarea{width:100%;padding:11px;
+ border:1px solid var(--line);border-radius:8px;
+ background:var(--card);color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+label{display:block;font-size:10px;font-weight:bold;
+ color:var(--muted);margin:12px 0 6px;text-transform:uppercase}
+button.primary{background:var(--accent);color:white;
+ border:0;border-radius:8px;padding:11px 16px;font-weight:bold}
+button.secondary{background:var(--soft);color:var(--accent);
+ border:1px solid var(--line);border-radius:8px;padding:10px}
+button.danger{background:#fff0ed;color:var(--danger);
+ border:1px solid #f2c9c0;border-radius:8px;padding:10px}
+button.small{padding:6px 9px;font-size:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.row{display:flex;justify-content:space-between;align-items:center;
+ gap:10px}
+.page{display:none}
+.page.active{display:block}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}
+.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:12px 8px;border-bottom:1px solid var(--line);
+ font-size:11px}
+th{color:var(--muted);font-size:9px;text-transform:uppercase}
+.progress{height:8px;background:var(--line);
+ border-radius:20px;overflow:hidden;margin:9px 0}
+.progress span{display:block;height:100%;background:var(--accent)}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.tag{background:var(--soft);color:var(--accent);
+ padding:5px 8px;border-radius:20px;font-size:10px}
+.settings{max-width:760px}
+.palette{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.dot{width:28px;height:28px;border-radius:50%;
+ border:2px solid white;outline:1px solid var(--line)}
+.dot.active{outline:3px solid var(--ink)}
+.themegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.themegrid button{border:1px solid var(--line);
+ background:var(--bg);padding:12px;border-radius:8px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{min-height:75px;background:var(--bg);padding:7px;
+ border-radius:7px;font-size:10px}
+.day.today{outline:2px solid var(--accent)}
+.modalbg{position:fixed;inset:0;background:#14252188;
+ display:none;align-items:center;justify-content:center;
+ padding:15px;z-index:10}
+.modal{background:var(--card);padding:23px;
+ border-radius:14px;width:100%;max-width:500px;
+ max-height:90vh;overflow:auto}
+.toast{position:fixed;bottom:20px;right:20px;
+ background:var(--ink);color:white;padding:13px 20px;
+ border-radius:9px;display:none;z-index:20}
+@media(max-width:850px){
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .grid{grid-template-columns:1fr}
+ .sidebar{width:175px}
+ .main{padding:18px}
+}
+@media(max-width:600px){
+ .app{display:block}
+ .sidebar{width:100%;padding:12px}
+ .brand{font-size:19px}
+ .profile{display:none}
+ .nav{display:flex;overflow-x:auto}
+ .nav button{white-space:nowrap;padding:10px}
+ .main{padding:14px}
+ .cards{gap:8px}
+ .card{padding:12px}
+ .card strong{font-size:17px}
+ .formgrid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .themegrid{grid-template-columns:repeat(2,1fr)}
+}
+body.dark{--bg:#111c1b;--card:#1c2927;--ink:#e6f0e9;
+ --muted:#9aada5;--line:#354440;--soft:#263d35}
+body.sepia{--bg:#f0e6d8;--card:#fff8ed;--ink:#493a2e;
+ --muted:#907d6c;--line:#e4d5c3;--soft:#eee0ce}
+body.forest{--bg:#e7f0e6;--card:#fbfff9;--ink:#264638;
+ --muted:#718a78;--line:#d0e1d2;--soft:#dcebdd}
+
+
+.header-tools{display:flex;flex-direction:column;align-items:flex-end;gap:10px;min-width:220px}
+.header-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.profile-photo-area{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:250px}
+.profile-photo{width:86px;height:86px;object-fit:cover;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+.photo-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.photo-hint{text-align:right;max-width:230px;line-height:1.35}
+@media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.header-tools{width:100%;align-items:flex-start}.header-actions{justify-content:flex-start}.profile-photo-area{align-items:flex-start}.photo-hint{text-align:left}}
+
+/* Dark sidebar navigation */
+.sidebar{background:var(--sidebar-bg)!important;border-right:1px solid var(--line)!important;color:var(--sidebar-ink)!important}
+.brand,.brand small{color:var(--sidebar-ink)!important}
+.brand-edit{background:transparent!important;color:var(--sidebar-ink)!important;border-color:transparent!important}
+.brand-edit:focus{border-color:#5bb7a1!important;background:#1b2926!important}
+.profile{background:color-mix(in srgb,var(--sidebar-ink) 12%,var(--sidebar-bg))!important;color:var(--sidebar-ink)!important}
+.profile .muted{color:var(--sidebar-ink)!important;opacity:.78}
+.nav button{color:var(--sidebar-ink)!important}
+.nav button.active,.nav button:hover{background:var(--sidebar-active)!important;color:#fff!important}
+
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><textarea id="brandTitle" class="brand-edit" aria-label="Edit planner title" rows="2" maxlength="60" title="Click here to edit your planner name" onchange="saveBrand()" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();this.blur()}">EASY\nBUDGET PLANNER</textarea><input id="brandSubtitle" class="brand-sub-edit" aria-label="Edit planner subtitle" value="" maxlength="80" title="Click here to edit your planner subtitle" onchange="saveBrand()" onkeydown="if(event.key==='Enter')this.blur()"></div>
+ <div class="profile"><b id="profileName">My Workspace</b>
+ <div class="muted">Personal account</div></div>
+ <nav class="nav" id="nav">
+  <button class="active" data-page="overview">▦ Overview</button>
+  <button data-page="transactions">⇄ Transactions</button>
+  <button data-page="budgets">▤ Budgets</button>
+  <button data-page="savings">◎ Savings Goals</button>
+  <button data-page="debts">▣ Debt Tracker</button>
+  <button data-page="bills">▧ Upcoming Bills</button>
+  <button data-page="funds">◎ Savings Funds</button>
+  <button data-page="lifeGoals">✧ Life Goals</button>
+  <button data-page="calendar">▦ Calendar</button>
+  <button data-page="settings">⚙ Settings</button>
+ </nav>
+</aside>
+
+<main class="main">
+<header class="top">
+ <div><div class="muted">PERSONAL FINANCE / OVERVIEW</div>
+ <h1 id="greeting">Your money, in focus.</h1>
+ <div class="muted" id="todayText"></div></div>
+ <div class="header-tools">
+  <div class="header-actions"><input id="activeMonth" type="month" style="width:150px" onchange="setActiveMonth(this.value)"><button class="primary" onclick="openTransaction()">＋ Add transaction</button></div>
+  <div class="profile-photo-area">
+   <img id="profilePhotoPreview" class="profile-photo" alt="Uploaded profile picture" hidden>
+   <div class="photo-actions">
+    <input id="profilePhotoInput" type="file" accept="image/*" hidden onchange="uploadProfilePhoto(event)">
+    <button class="secondary small" type="button" onclick="document.getElementById('profilePhotoInput').click()">＋ Upload picture</button>
+    <button class="danger small" id="removeProfilePhoto" type="button" onclick="removeProfilePhoto()" hidden>Remove</button>
+   </div>
+   <div class="muted photo-hint">Upload from your phone or computer gallery</div>
+  </div>
+ </div>
+</header>
+
+<section class="page active" id="overview">
+ <div class="cards">
+  <div class="card"><div class="muted">Available balance</div>
+   <strong id="balance">0</strong><span class="muted">Income minus spending</span></div>
+  <div class="card"><div class="muted">Monthly income / expected</div>
+   <strong id="income">0</strong><span class="muted" id="incomeActual"></span></div>
+  <div class="card"><div class="muted">Monthly spending</div>
+   <strong id="spending">0</strong></div>
+  <div class="card"><div class="muted">Net saved</div>
+   <strong id="net">0</strong></div>
+ </div>
+ <div class="panel">
+  <h2>Income Setup</h2>
+  <div class="muted">Set expected income for this month.</div>
+  <div class="formgrid">
+   <div><label>Expected income</label>
+    <input id="expected" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter expected amount" onkeydown="if(event.key==='Enter')saveExpected()"></div>
+   <div><label>Month</label><input id="expectedMonth" type="month"></div>
+  </div>
+  <div class="actions"><button class="primary" onclick="saveExpected()">＋ Add expected income</button>
+  <button class="secondary" onclick="openTransaction('Income')">＋ Add received income</button></div>
+  <div class="muted" id="incomeStatus"></div>
+ </div>
+ <div class="grid">
+  <div class="panel"><h2>Recent transactions</h2>
+   <div id="recent"></div>
+  </div>
+  <div class="panel"><h2>Spending breakdown</h2>
+   <div id="breakdown"></div>
+  </div>
+ </div>
+ <div class="panel"><h2>Monthly budget overview</h2>
+  <div id="overviewBudgets"></div>
+ </div>
+ <div class="grid"><div class="panel"><h2>Safe-to-Spend</h2><strong id="safeToSpend" style="font-size:24px;display:block;margin:12px 0">0</strong><div class="muted">Income minus spending and unpaid bills</div></div><div class="panel"><h2>Upcoming bills</h2><div id="overviewBills"></div></div></div>
+</section>
+
+<section class="page" id="transactions">
+ <div class="row"><h2>Transactions</h2>
+ <button class="primary" onclick="openTransaction()">＋ Add new</button></div>
+ <div class="panel">
+  <div class="formgrid">
+   <div><label>Search</label><input id="searchTx" oninput="render()" placeholder="Search transactions"></div>
+   <div><label>Filter type</label>
+    <select id="filterTx" onchange="render()">
+     <option value="all">All transactions</option>
+     <option>Income</option><option>Spending</option>
+     <option>Debt payment</option><option>Savings contribution</option>
+    </select></div>
+  </div>
+  <div style="overflow-x:auto"><table><thead><tr>
+   <th>Date</th><th>Description</th><th>Type</th><th>Category</th><th>Amount</th><th>Action</th>
+  </tr></thead><tbody id="txTable"></tbody></table></div>
+ </div>
+</section>
+
+<section class="page" id="budgets">
+ <div class="row"><h2>Budgets & Envelopes</h2>
+ <button class="primary" onclick="addBudget()">＋ Add budget</button></div>
+ <div class="panel"><div id="budgetList"></div></div>
+</section>
+
+<section class="page" id="savings">
+ <div class="row"><h2>Savings Goals</h2>
+ <button class="primary" onclick="addGoal()">＋ Add goal</button></div>
+ <div class="panel"><div id="goalList"></div></div>
+</section>
+
+<section class="page" id="debts">
+ <div class="row"><h2>Debt Tracker</h2>
+ <button class="primary" onclick="addDebt()">＋ Add debt</button></div>
+ <div class="panel"><div id="debtList"></div></div>
+</section>
+
+<section class="page" id="bills">
+ <div class="row"><h2>Upcoming Bills Tracker</h2><button class="primary" onclick="addBill()">＋ Add bill</button></div>
+ <div class="panel"><div class="muted" style="margin-bottom:12px">Track due dates, amounts and payment status for the selected month.</div><div id="billList"></div></div>
+</section>
+<section class="page" id="funds">
+ <div class="row"><h2>Savings Funds</h2><button class="primary" onclick="addFund()">＋ Add fund</button></div>
+ <div class="panel"><div id="fundSummary" class="muted"></div><div id="fundList"></div></div>
+</section>
+<section class="page" id="lifeGoals">
+ <div class="row"><h2>Life Goals</h2><button class="primary" onclick="addLifeGoal()">＋ Add goal</button></div>
+ <div class="panel"><div id="lifeGoalStats" class="muted"></div><div id="lifeGoalList"></div></div>
+</section>
+<section class="page" id="calendar">
+ <div class="row"><h2>Monthly Calendar</h2>
+ <div><button class="secondary" onclick="changeMonth(-1)">←</button>
+ <button class="secondary" onclick="changeMonth(1)">→</button></div></div>
+ <div class="panel"><h3 id="calendarTitle"></h3>
+ <div class="calendar" id="calendarGrid"></div></div>
+</section>
+
+<section class="page settings" id="settings">
+ <div class="panel"><h2>Make it yours</h2>
+  <label>Your name</label><input id="userName" placeholder="Your name">
+  <button class="primary" onclick="saveName()">Save name</button>
+ </div>
+ <div class="panel"><h2>Colorway</h2><div class="palette" id="palette"></div></div><div class="panel"><h2>Sidebar Color</h2><div class="muted">Choose one of five sidebar colors. Your choice is saved automatically.</div><div class="palette" id="sidebarPalette"></div></div>
+ <div class="panel"><div class="row"><h2>Night mode</h2>
+ <input id="night" type="checkbox" style="width:20px" onchange="setTheme(this.checked?'dark':'light')"></div>
+ <div class="themegrid">
+  <button onclick="setTheme('light')">☀ Default Light</button>
+  <button onclick="setTheme('dark')">☾ Midnight Dark</button>
+  <button onclick="setTheme('sepia')">Warm Sepia</button>
+  <button onclick="setTheme('forest')">Forest Sage</button>
+ </div></div>
+ <div class="panel"><h2>Select Currency</h2>
+ <label>Global currency</label>
+ <select id="currency" onchange="setCurrency(this.value"></select>
+ </div>
+ <div class="panel"><h2>Your Data & Backups</h2>
+ <div class="muted">Your data is saved locally in this browser.</div>
+ <div class="actions">
+  <button class="primary" onclick="backup()">Download backup</button>
+  <button class="secondary" onclick="document.getElementById('restoreFile').click()">Restore backup</button>
+  <input type="file" id="restoreFile" accept=".json" hidden onchange="restore(event)">
+ </div></div>
+ <div class="panel"><h2>Yearly Archive & Past Years</h2>
+ <label>Label this archive / year</label><input id="archiveYear" type="number">
+ <div class="actions"><button class="primary" onclick="archiveYear()">Archive year</button></div>
+ <div id="archives"></div><div class="actions"><button class="secondary" onclick="saveYearSnapshot()">Save full-year snapshot</button></div><div id="yearSnapshots"></div></div>
+ <div class="panel"><h2 class="red">Reset Planner Data</h2>
+ <button class="danger" onclick="resetData()">Reset All Data</button></div>
+</section>
+</main>
+</div>
+
+<div class="modalbg" id="modalbg">
+<div class="modal">
+ <div class="row"><h2 id="modalTitle">Add transaction</h2>
+ <button class="secondary" onclick="closeModal()">✕</button></div>
+ <form id="txForm">
+  <div class="formgrid">
+   <div class="full"><label>Category type</label>
+    <select id="txType" onchange="syncType()">
+     <option value="Spending">Category spend</option>
+     <option value="Debt payment">Debt payment</option>
+     <option value="Savings contribution">Savings contribution</option>
+     <option value="Income">Income</option>
+    </select></div>
+   <div class="full"><label>Description</label><input id="txDesc" required placeholder="Description"></div>
+   <div><label>Amount</label><input id="txAmount" type="number" min=".01" step=".01" required></div>
+   <div><label>Date</label><input id="txDate" type="date" required></div>
+   <div><label>Category / Envelope</label><select id="txCategory"></select></div>
+   <div><label>Linked account</label><select id="txLink"></select></div>
+  </div>
+  <div class="actions"><button class="primary">Save transaction</button>
+  <button type="button" class="secondary" onclick="closeModal()">Cancel</button></div>
+ </form>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='morrow_planner_v3';
+const today=new Date();
+const month=()=>state.activeMonth||new Date().toISOString().slice(0,7);
+const iso=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Math.random().toString(36).slice(2,11);
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const defaults=()=>({
+ name:'My Workspace',brandTitle:'EASY\\nBUDGET PLANNER',brandSubtitle:'',currency:'USD',palette:'#087f68',
+ theme:'light',profileImage:'',transactions:[],budgets:[],goals:[],debts:[],
+ expected:{},archives:[],yearSnapshots:[],bills:[],funds:[],lifeGoals:[],activeMonth:new Date().toISOString().slice(0,7)
+});
+let state=load();
+function load(){
+ try{
+  const d={...defaults(),...JSON.parse(localStorage.getItem(KEY)||'{}')};
+  if(d.brandTitle==='MORROW'||d.brandTitle==='EASY BUDGET PLANNER')d.brandTitle='EASY\\nBUDGET PLANNER';
+  if(d.brandSubtitle==='PERSONAL MONEY PLANNER')d.brandSubtitle='';
+  ['transactions','budgets','goals','debts','archives','bills','funds','lifeGoals'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
+  return d;
+ }catch{return defaults()}
+}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(state));
+}
+function money(n){
+ try{return new Intl.NumberFormat(undefined,{
+ style:'currency',currency:state.currency,
+ maximumFractionDigits:2}).format(Number(n)||0)}
+ catch{return (Number(n)||0).toFixed(2)+' '+state.currency}
+}
+function toast(msg){
+ $('toast').textContent=msg;$('toast').style.display='block';
+ setTimeout(()=>$('toast').style.display='none',2400);
+}
+function navigate(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ $(''+page).classList.add('active');
+ render();
+}
+$('nav').onclick=e=>{
+ let b=e.target.closest('[data-page]');
+ if(b)navigate(b.dataset.page);
+};
+const currencies=[
+ 'USD','GBP','EUR','PKR','CAD','AUD','INR','PLN','TRY','AED',
+ 'SAR','THB','IDR','MYR','PHP','VND','ILS','EGP','NGN','ARS',
+ 'CLP','COP','CZK','HUF','RON','BDT','JPY','CNY','CHF','NZD',
+ 'SGD','ZAR','MXN','BRL','SEK','NOK','DKK','KRW','HKD','QAR',
+ 'KWD','BHD','OMR'
+];
+$('currency').innerHTML=currencies.map(c=>`<option value="${c}">${new Intl.DisplayNames(['en'],{type:'currency'}).of(c)||c} — ${c}</option>`).join('');
+$('currency').value=state.currency;
+const colors=['#5145ed','#10b981','#06b6d4','#f59e0b',
+ '#ec4899','#8b5cf6','#1e293b','#14b8a6'];
+$('palette').innerHTML=colors.map(c=>`<button class="dot" style="background:${c}" onclick="setPalette('${c}')" aria-label="Choose color"></button>`).join('');
+const sidebarColors=[
+ {bg:'#101817',ink:'#ffffff',active:'#087f68',name:'Midnight Black'},
+ {bg:'#243447',ink:'#ffffff',active:'#3b82f6',name:'Navy Blue'},
+ {bg:'#244536',ink:'#ffffff',active:'#2f855a',name:'Forest Green'},
+ {bg:'#5b2636',ink:'#ffffff',active:'#a33b5b',name:'Burgundy'},
+ {bg:'#f1eee6',ink:'#24332f',active:'#087f68',name:'Soft Ivory'}
+];
+function renderSidebarPalette(){
+ const el=$('sidebarPalette');if(!el)return;
+ el.innerHTML=sidebarColors.map((c,i)=>`<button class="dot ${state.sidebarColor===i?'active':''}" style="background:${c.bg}" title="${c.name}" onclick="setSidebarColor(${i})"></button>`).join('');
+}
+function setSidebarColor(i){
+ const c=sidebarColors[i];if(!c)return;state.sidebarColor=i;
+ document.documentElement.style.setProperty('--sidebar-bg',c.bg);
+ document.documentElement.style.setProperty('--sidebar-ink',c.ink);
+ document.documentElement.style.setProperty('--sidebar-active',c.active);
+ renderSidebarPalette();save();toast('Sidebar color updated');
+}
+function applySidebarColor(){
+ const c=sidebarColors[Number.isInteger(state.sidebarColor)?state.sidebarColor:0]||sidebarColors[0];
+ document.documentElement.style.setProperty('--sidebar-bg',c.bg);
+ document.documentElement.style.setProperty('--sidebar-ink',c.ink);
+ document.documentElement.style.setProperty('--sidebar-active',c.active);
+ renderSidebarPalette();
+}
+function setPalette(c){
+ state.palette=c;document.documentElement.style.setProperty('--accent',c);
+ document.documentElement.style.setProperty('--soft',c+'22');
+ save();toast('Colorway updated');render();
+}
+function setTheme(t){
+ state.theme=t;document.body.className=t==='light'?'':t;
+ $('night').checked=t==='dark';save();toast('Theme updated');
+}
+function setCurrency(c){state.currency=c;save();render();toast('Currency updated')}
+function saveName(){
+ state.name=$('userName').value.trim()||'My Workspace';
+ save();render();toast('Name saved');
+}
+function saveBrand(){
+ state.brandTitle=$('brandTitle').value.trim()||'EASY BUDGET PLANNER';
+ state.brandSubtitle=$('brandSubtitle').value.trim()||'';
+ $('brandTitle').value=state.brandTitle; $('brandSubtitle').value=state.brandSubtitle;
+ document.title=state.brandTitle+' | '+state.brandSubtitle;
+ save(); toast('Planner title updated');
+}
+function syncExpectedMonth(value){
+ if(!/^\d{4}-\d{2}$/.test(value))return;
+ state.activeMonth=value; save(); render();
+}
+function saveExpected(){
+ let m=$('expectedMonth').value,v=Number($('expected').value);
+ if(!m||!Number.isFinite(v)||v<0)return toast('Enter a valid amount and month');
+ state.expected[m]=v; state.activeMonth=m; save(); render(); toast('Expected income saved and dashboard updated');
+}
+function monthTx(m=month()){
+ return state.transactions.filter(t=>t.date?.startsWith(m));
+}
+function totals(){
+ let tx=monthTx();
+ let actualIncome=tx.filter(t=>t.type==='Income').reduce((a,t)=>a+t.amount,0);
+ let out=tx.filter(t=>t.type!=='Income').reduce((a,t)=>a+t.amount,0);
+ let savings=tx.filter(t=>t.type==='Savings contribution').reduce((a,t)=>a+t.amount,0);
+ let hasExpected=Object.prototype.hasOwnProperty.call(state.expected,month());
+ let expectedIncome=hasExpected?Number(state.expected[month()]||0):actualIncome;
+ let dashboardIncome=hasExpected?expectedIncome:actualIncome;
+ return {inc:dashboardIncome,actualIncome,expectedIncome,hasExpected,out,savings,net:dashboardIncome-out,balance:dashboardIncome-out};
+}
+
+function renderProfilePhoto(){
+ const img=$('profilePhotoPreview'),remove=$('removeProfilePhoto');
+ if(!img||!remove)return;
+ if(state.profileImage){img.src=state.profileImage;img.hidden=false;remove.hidden=false;}
+ else{img.removeAttribute('src');img.hidden=true;remove.hidden=true;}
+}
+function uploadProfilePhoto(event){
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/')){toast('Please choose an image file');event.target.value='';return;}
+ if(file.size>10*1024*1024){toast('Image is too large. Please choose an image under 10 MB.');event.target.value='';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const source=new Image();
+  source.onload=()=>{
+   const max=700,scale=Math.min(1,max/Math.max(source.width,source.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(source.width*scale));
+   canvas.height=Math.max(1,Math.round(source.height*scale));
+   const ctx=canvas.getContext('2d');ctx.drawImage(source,0,0,canvas.width,canvas.height);
+   state.profileImage=canvas.toDataURL('image/jpeg',0.78);
+   try{save();renderProfilePhoto();toast('Picture uploaded and saved');}
+   catch(err){state.profileImage='';toast('Could not save image. Try a smaller picture.');}
+   event.target.value='';
+  };
+  source.onerror=()=>{toast('Could not read this picture');event.target.value='';};
+  source.src=reader.result;
+ };
+ reader.onerror=()=>{toast('Could not upload this picture');event.target.value='';};
+ reader.readAsDataURL(file);
+}
+function removeProfilePhoto(){
+ if(!state.profileImage)return;
+ state.profileImage='';save();renderProfilePhoto();toast('Picture removed');
+}
+
+function render(){
+ $('profileName').textContent=state.name;
+ renderProfilePhoto();
+ $('brandTitle').value=state.brandTitle||'EASY BUDGET PLANNER';
+ $('brandSubtitle').value=state.brandSubtitle||'';
+ document.title=(state.brandTitle||'EASY BUDGET PLANNER')+' | '+(state.brandSubtitle||'');
+ $('greeting').textContent='Your money, '+(state.name==='My Workspace'?'in focus':state.name+'.');
+ $('todayText').textContent=today.toLocaleDateString(undefined,{dateStyle:'full'});
+ if($('activeMonth'))$('activeMonth').value=month();
+ $('userName').value=state.name;
+ $('currency').value=state.currency;
+ $('expectedMonth').value=month();
+ $('expected').value=state.expected[month()]??'';
+ let t=totals();
+ $('balance').textContent=money(t.balance);
+ $('income').textContent=money(t.inc);
+ $('incomeActual').textContent=t.hasExpected?money(t.actualIncome)+' received so far': 'Based on received income';
+ $('spending').textContent=money(t.out);
+ $('net').textContent=money(t.net);
+ $('incomeStatus').textContent=t.hasExpected?money(t.actualIncome)+' received so far / '+money(t.expectedIncome)+' expected for '+month()+'. Dashboard totals use the expected amount.':'No expected income set for '+month()+'. Add an expected amount above to include it in the dashboard.';
+ $('recent').innerHTML=[...monthTx()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(t=>`
+ <div class="item">
+  <div class="row"><div><b>${safe(t.description)}</b>
+  <div class="muted">${safe(t.date)} · ${safe(t.category)}</div></div>
+  <b class="${t.type==='Income'?'green':'red'}">${t.type==='Income'?'+':'−'}${money(t.amount)}</b></div>
+  <div class="actions" style="margin-top:8px">
+   <button class="secondary small" onclick="editTransaction('${t.id}')">Edit</button>
+   <button class="danger small" onclick="deleteTx('${t.id}')">Delete</button>
+  </div>
+ </div>`).join('')||'<div class="muted">No transactions yet.</div>';
+ let cats={};
+ monthTx().filter(t=>t.type==='Spending').forEach(t=>{
+  if(!cats[t.category])cats[t.category]=[];
+  cats[t.category].push(t);
+ });
+ $('breakdown').innerHTML=Object.entries(cats).map(([k,items])=>{
+  const total=items.reduce((sum,t)=>sum+Number(t.amount||0),0);
+  return `<div class="item">
+   <div class="row"><b>${safe(k)}</b><b>${money(total)}</b></div>
+   ${items.map(t=>`<div class="row" style="padding:7px 0 0 10px">
+    <div><span>${safe(t.description)}</span><div class="muted">${safe(t.date)}</div></div>
+    <div style="text-align:right"><b>${money(t.amount)}</b>
+     <div class="actions" style="justify-content:flex-end;margin-top:5px">
+      <button class="secondary small" onclick="editTransaction('${t.id}')">Edit</button>
+      <button class="danger small" onclick="deleteTx('${t.id}')">Delete</button>
+     </div>
+    </div>
+   </div>`).join('')}
+  </div>`;
+ }).join('')||'<div class="muted">No spending yet.</div>';
+ $('txTable').innerHTML=[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)).filter(t=>{
+ let q=($('searchTx').value||'').toLowerCase();
+ return (!q||(t.description+' '+t.category).toLowerCase().includes(q))&&
+ ($('filterTx').value==='all'||t.type===$('filterTx').value);
+ }).map(t=>`<tr><td>${safe(t.date)}</td><td>${safe(t.description)}</td>
+ <td>${safe(t.type)}</td><td>${safe(t.category)}</td>
+ <td>${money(t.amount)}</td><td><div class="actions" style="margin:0"><button class="secondary small" onclick="editTransaction('${t.id}')">Edit</button><button class="danger small" onclick="deleteTx('${t.id}')">Delete</button></div></td></tr>`).join('');
+ renderBudgets();renderGoals();renderDebts();renderCalendar();renderArchives();
+ renderBills();renderFunds();renderLifeGoals();renderYearSnapshots();
+ let unpaid=state.bills.filter(b=>b.date?.startsWith(month())&&!b.paid).reduce((a,b)=>a+Number(b.amount||0),0);
+ $('safeToSpend').textContent=money(t.balance-unpaid); $('overviewBills').innerHTML=state.bills.filter(b=>b.date?.startsWith(month())).slice(0,5).map(b=>`<div class="item row"><span>${safe(b.title)} · ${safe(b.date)}</span><b>${money(b.amount)}</b></div>`).join('')||'<div class="muted">No bills added for this month.</div>';
+ $('overviewBudgets').innerHTML=budgetHTML();
+}
+function openTransaction(type='Spending'){
+ $('txForm').reset();$('txDate').value=iso();
+ $('txType').value=type;syncType();
+ $('modalbg').style.display='flex';
+}
+function closeModal(){$('modalbg').style.display='none'}
+function syncType(){
+ let type=$('txType').value;
+ let cats={
+  'Spending':['Rent / Mortgage','Utilities','Groceries','Dining Out','Coffee','Transportation','Clothing','Subscriptions','Personal Care','Health & Fitness','Travel','Gifts & Donations','Miscellaneous'],
+  'Income':['Salary','Freelance','Business','Interest','Other income'],
+  'Debt payment':['Debt payment'],
+  'Savings contribution':['Savings contribution']
+ };
+ $('txCategory').innerHTML=cats[type].map(c=>`<option>${c}</option>`).join('');
+ let linked=type==='Debt payment'?state.debts:type==='Savings contribution'?state.goals:[];
+ $('txLink').innerHTML='<option value="">No linked account</option>'+linked.map(x=>`<option value="${x.id}">${safe(x.name)}</option>`).join('');
+}
+$('txForm').onsubmit=e=>{
+ e.preventDefault();
+ let type=$('txType').value,amount=Number($('txAmount').value);
+ if(!Number.isFinite(amount)||amount<=0)return toast('Enter a valid amount');
+ let link=$('txLink').value;
+ if(type==='Debt payment'&&link){
+ let d=state.debts.find(x=>x.id===link);if(d)d.balance=Math.max(0,d.balance-amount);
+ }
+ if(type==='Savings contribution'&&link){
+ let g=state.goals.find(x=>x.id===link);if(g)g.saved+=amount;
+ }
+ state.transactions.push({id:uid(),type,amount,date:$('txDate').value,
+ description:$('txDesc').value.trim(),category:$('txCategory').value,
+ link});
+ save();closeModal();render();toast('Transaction saved');
+};
+function editTransaction(id){
+ let t=state.transactions.find(x=>x.id===id);if(!t)return;
+ let description=prompt('Transaction description',t.description);if(description===null)return;
+ let amount=Number(prompt('Amount',t.amount));if(!Number.isFinite(amount)||amount<=0)return toast('Enter a valid amount');
+ let date=prompt('Date (YYYY-MM-DD)',t.date);if(date===null)return;
+ let category=prompt('Category',t.category);if(category===null)return;
+ if(!description.trim()||!category.trim())return toast('Description and category are required');
+ t.description=description.trim();t.amount=amount;t.date=date;t.category=category.trim();
+ save();render();toast('Transaction updated');
+}
+function deleteTx(id){
+ if(!confirm('Delete this transaction?'))return;
+ let t=state.transactions.find(x=>x.id===id);
+ if(t&&t.type==='Debt payment'&&t.link){
+ let d=state.debts.find(x=>x.id===t.link);if(d)d.balance+=t.amount;
+ }
+ if(t&&t.type==='Savings contribution'&&t.link){
+ let g=state.goals.find(x=>x.id===t.link);if(g)g.saved=Math.max(0,g.saved-t.amount);
+ }
+ state.transactions=state.transactions.filter(x=>x.id!==id);
+ save();render();toast('Transaction deleted');
+}
+function addBudget(){
+ let name=prompt('Budget category name?');if(!name)return;
+ let amount=Number(prompt('Monthly budget amount?'));
+ if(!Number.isFinite(amount)||amount<=0)return toast('Invalid budget amount');
+ state.budgets.push({id:uid(),name,amount});
+ save();render();
+}
+function budgetHTML(){
+ return state.budgets.map(b=>{
+ let used=monthTx().filter(t=>t.type==='Spending'&&t.category===b.name).reduce((a,t)=>a+t.amount,0);
+ let pct=Math.min(100,used/b.amount*100);
+ return `<div class="item"><div class="row"><b>${safe(b.name)}</b><b>${money(used)} / ${money(b.amount)}</b></div>
+ <div class="progress"><span style="width:${pct}%"></span></div>
+ <div class="row"><span class="muted">${Math.round(pct)}% used</span>
+ <button class="secondary small" onclick="editBudget('${b.id}')">Edit</button><button class="danger small" onclick="removeBudget('${b.id}')">Delete</button></div></div>`;
+ }).join('')||'<div class="muted">Add a budget to get started.</div>';
+}
+function renderBudgets(){$('budgetList').innerHTML=budgetHTML()}
+function editBudget(id){
+ let b=state.budgets.find(x=>x.id===id);if(!b)return;
+ let name=prompt('Budget category name',b.name);if(name===null)return;
+ let amount=Number(prompt('Monthly budget amount',b.amount));
+ if(!name.trim()||!Number.isFinite(amount)||amount<=0)return toast('Enter a valid category and amount');
+ b.name=name.trim();b.amount=amount;save();render();toast('Budget updated');
+}
+function removeBudget(id){
+ state.budgets=state.budgets.filter(b=>b.id!==id);save();render();
+}
+function addGoal(){
+ let name=prompt('What are you saving for?');if(!name)return;
+ let target=Number(prompt('Savings target?'));
+ if(!Number.isFinite(target)||target<=0)return toast('Invalid target');
+ state.goals.push({id:uid(),name,target,saved:0});
+ save();render();
+}
+function renderGoals(){
+ $('goalList').innerHTML=state.goals.map(g=>{
+ let pct=Math.min(100,g.saved/g.target*100);
+ return `<div class="item"><div class="row"><b>${safe(g.name)}</b><b>${money(g.saved)} / ${money(g.target)}</b></div>
+ <div class="progress"><span style="width:${pct}%"></span></div>
+ <div class="actions"><button class="secondary small" onclick="contributeGoal('${g.id}')">＋ Add savings</button>
+ <button class="secondary small" onclick="editGoal('${g.id}')">Edit</button><button class="danger small" onclick="removeGoal('${g.id}')">Delete</button></div></div>`;
+ }).join('')||'<div class="muted">No savings goals yet.</div>';
+}
+function contributeGoal(id){
+ let g=state.goals.find(x=>x.id===id),n=Number(prompt('Contribution amount?'));
+ if(!g||!Number.isFinite(n)||n<=0)return;
+ g.saved+=n;state.transactions.push({id:uid(),type:'Savings contribution',amount:n,date:iso(),description:'Savings for '+g.name,category:'Savings contribution',link:id});
+ save();render();
+}
+function editGoal(id){
+ let g=state.goals.find(x=>x.id===id);if(!g)return;
+ let name=prompt('Savings goal name',g.name);if(name===null)return;
+ let target=Number(prompt('Savings target',g.target));
+ if(!name.trim()||!Number.isFinite(target)||target<=0)return toast('Enter valid goal details');
+ g.name=name.trim();g.target=target;save();render();toast('Savings goal updated');
+}
+function removeGoal(id){state.goals=state.goals.filter(g=>g.id!==id);save();render()}
+function addDebt(){
+ let name=prompt('Debt name?');if(!name)return;
+ let balance=Number(prompt('Current debt balance?'));
+ if(!Number.isFinite(balance)||balance<0)return toast('Invalid balance');
+ let interest=Number(prompt('Interest rate APR (%)','0'))||0;
+ let minPay=Number(prompt('Minimum monthly payment','0'))||0;
+ if(interest<0||minPay<0)return toast('Enter valid debt details');
+ state.debts.push({id:uid(),name:name.trim(),balance,interest,minPay});
+ save();render();
+}
+function renderDebts(){
+ $('debtList').innerHTML=state.debts.map(d=>`
+ <div class="item row"><div><b>${safe(d.name)}</b>
+ <div class="muted">Outstanding balance · APR ${Number(d.interest||0)}% · Minimum ${money(d.minPay||0)}/mo</div><b>${money(d.balance)}</b></div>
+ <div class="actions"><button class="secondary small" onclick="editDebtDetails('${d.id}')">Edit details</button><button class="secondary small" onclick="openTransaction('Debt payment')">Pay debt</button>
+ <button class="danger small" onclick="removeDebt('${d.id}')">Delete</button></div></div>`).join('')||'<div class="muted">No debts added.</div>';
+}
+function removeDebt(id){state.debts=state.debts.filter(d=>d.id!==id);save();render()}
+let calDate=new Date(today.getFullYear(),today.getMonth(),1);
+function changeMonth(n){calDate.setMonth(calDate.getMonth()+n);renderCalendar()}
+function renderCalendar(){
+ $('calendarTitle').textContent=calDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ let start=new Date(calDate.getFullYear(),calDate.getMonth(),1).getDay();
+ let count=new Date(calDate.getFullYear(),calDate.getMonth()+1,0).getDate();
+ let html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="muted">${x}</div>`).join('');
+ for(let i=0;i<start;i++)html+='<div></div>';
+ for(let d=1;d<=count;d++){
+ let date=calDate.getFullYear()+'-'+String(calDate.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+ let list=state.transactions.filter(t=>t.date===date);
+ html+=`<div class="day ${date===iso()?'today':''}"><b>${d}</b>
+ ${list.map(t=>`<div class="${t.type==='Income'?'green':'red'}">${safe(t.description).slice(0,13)}</div>`).join('')}</div>`;
+ }
+ $('calendarGrid').innerHTML=html;
+}
+function backup(){
+ let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='MORROW-backup-'+iso()+'.json';a.click();
+ URL.revokeObjectURL(a.href);toast('Backup downloaded');
+}
+function restore(e){
+ let file=e.target.files[0];if(!file)return;
+ let r=new FileReader();
+ r.onload=()=>{
+ try{
+ let d=JSON.parse(r.result);
+ if(!d||!Array.isArray(d.transactions)||!Array.isArray(d.budgets))throw Error();
+ if(!confirm('Replace your current planner data with this backup?'))return;
+ state={...defaults(),...d};save();render();toast('Backup restored');
+ }catch{toast('Invalid backup file')}
+ };
+ r.readAsText(file);e.target.value='';
+}
+function resetData(){
+ if(!confirm('This will permanently reset planner data. Download a backup first if needed. Continue?'))return;
+ state=defaults();save();render();toast('Planner reset');
+}
+function archiveYear(){
+ let y=Number($('archiveYear').value);
+ if(!Number.isInteger(y)||y<1900||y>2200)return toast('Enter a valid year');
+ if(state.archives.some(a=>a.year===y))return toast('This year is already archived');
+ let tx=state.transactions.filter(t=>t.date.startsWith(y+'-'));
+ if(!tx.length)return toast('No transactions found for this year');
+ state.archives.push({id:uid(),year:y,transactions:tx});
+ state.transactions=state.transactions.filter(t=>!t.date.startsWith(y+'-'));
+ save();render();toast('Year archived');
+}
+function renderArchives(){
+ $('archiveYear').value=today.getFullYear();
+ $('archives').innerHTML=state.archives.map(a=>`
+ <div class="item row"><b>${a.year} · ${a.transactions.length} transactions</b>
+ <button class="secondary small" onclick="restoreArchive('${a.id}')">Restore</button></div>`).join('')||'<div class="muted">No archived years yet.</div>';
+}
+function restoreArchive(id){
+ let a=state.archives.find(x=>x.id===id);if(!a)return;
+ let ids=new Set(state.transactions.map(t=>t.id));
+ state.transactions.push(...a.transactions.filter(t=>!ids.has(t.id)));
+ state.archives=state.archives.filter(x=>x.id!==id);
+ save();render();toast('Year restored');
+}
+$('expectedMonth').value=month();
+$('expectedMonth').addEventListener('change',e=>syncExpectedMonth(e.target.value));
+$('todayText').textContent=today.toLocaleDateString();
+document.documentElement.style.setProperty('--accent',state.palette);
+applySidebarColor();
+document.documentElement.style.setProperty('--soft',state.palette+'22');
+setTheme(state.theme);
+render();
+
+// --- MORROW feature expansion inspired by the supplied competitor planner ---
+function setActiveMonth(v){if(!/^\d{4}-\d{2}$/.test(v))return;state.activeMonth=v;save();render();}
+function addBill(){let title=prompt('Bill name?');if(!title)return;let amount=Number(prompt('Bill amount?'));if(!Number.isFinite(amount)||amount<=0)return toast('Enter a valid amount');let date=prompt('Due date (YYYY-MM-DD)',month()+'-10');if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast('Enter date as YYYY-MM-DD');state.bills.push({id:uid(),title:title.trim(),amount,date,paid:false});save();render();toast('Bill added');}
+function renderBills(){if(!$('billList'))return;let list=state.bills.filter(b=>b.date?.startsWith(month())).sort((a,b)=>a.date.localeCompare(b.date));$('billList').innerHTML=list.map(b=>`<div class="item row"><div><b>${safe(b.title)}</b><div class="muted">Due ${safe(b.date)}</div></div><div class="actions"><b>${money(b.amount)}</b><button class="secondary small" onclick="editBill('${b.id}')">Edit</button><button class="secondary small" onclick="toggleBill('${b.id}')">${b.paid?'Mark unpaid':'Mark paid'}</button><button class="danger small" onclick="removeBill('${b.id}')">Delete</button></div></div>`).join('')||'<div class="muted">No bills for this month. Add one to start tracking.</div>';}
+function editBill(id){
+ let b=state.bills.find(x=>x.id===id);if(!b)return;
+ let title=prompt('Bill name',b.title);if(title===null)return;
+ let amount=Number(prompt('Bill amount',b.amount));if(!Number.isFinite(amount)||amount<=0)return toast('Enter a valid amount');
+ let date=prompt('Due date (YYYY-MM-DD)',b.date);if(date===null)return;
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return toast('Enter date as YYYY-MM-DD');
+ b.title=title.trim()||b.title;b.amount=amount;b.date=date;save();render();toast('Bill updated');
+}
+function toggleBill(id){let b=state.bills.find(x=>x.id===id);if(b)b.paid=!b.paid;save();render();}
+function removeBill(id){state.bills=state.bills.filter(x=>x.id!==id);save();render();}
+function addFund(){let name=prompt('Savings fund name?');if(!name)return;let target=Number(prompt('Target amount?'));if(!Number.isFinite(target)||target<=0)return toast('Enter a valid target');let saved=Number(prompt('Already saved?', '0'))||0;state.funds.push({id:uid(),name:name.trim(),target,saved:Math.max(0,saved),date:''});save();render();}
+function renderFunds(){if(!$('fundList'))return;let saved=state.funds.reduce((a,f)=>a+Number(f.saved||0),0),target=state.funds.reduce((a,f)=>a+Number(f.target||0),0);$('fundSummary').textContent=`Total saved: ${money(saved)} of ${money(target)} · ${target?Math.round(saved/target*100):0}% overall progress`;$('fundList').innerHTML=state.funds.map(f=>{let pct=f.target?Math.min(100,Math.round(f.saved/f.target*100)):0;return `<div class="item"><div class="row"><b>${safe(f.name)}</b><b>${money(f.saved)} / ${money(f.target)}</b></div><div class="progress"><span style="width:${pct}%"></span></div><div class="row"><span class="muted">${pct}% complete · ${money(Math.max(0,f.target-f.saved))} to go</span><div class="actions"><button class="secondary small" onclick="contributeFund('${f.id}')">＋ Add money</button><button class="secondary small" onclick="editFund('${f.id}')">Edit</button><button class="danger small" onclick="deleteFund('${f.id}')">Delete</button></div></div></div>`}).join('')||'<div class="muted">No savings funds yet.</div>';}
+function contributeFund(id){let f=state.funds.find(x=>x.id===id);if(!f)return;let n=Number(prompt('Amount to add?'));if(!Number.isFinite(n)||n<=0)return;f.saved+=n;save();render();}
+function editFund(id){let f=state.funds.find(x=>x.id===id);if(!f)return;let name=prompt('Fund name',f.name);if(name===null)return;let target=Number(prompt('Target amount',f.target));let saved=Number(prompt('Saved amount',f.saved));if(!Number.isFinite(target)||target<=0||!Number.isFinite(saved)||saved<0)return toast('Invalid amounts');f.name=name.trim()||f.name;f.target=target;f.saved=saved;save();render();}
+function deleteFund(id){if(!confirm('Delete this savings fund?'))return;state.funds=state.funds.filter(x=>x.id!==id);save();render();}
+function addLifeGoal(){let title=prompt('Goal title?');if(!title)return;let status=prompt('Status: Not started, In progress, or Done','Not started');if(!['Not started','In progress','Done'].includes(status))status='Not started';let date=prompt('Target date (optional, YYYY-MM-DD)','')||'';let notes=prompt('Notes (optional)','')||'';state.lifeGoals.push({id:uid(),title:title.trim(),status,date,notes});save();render();}
+function renderLifeGoals(){if(!$('lifeGoalList'))return;let counts=['Not started','In progress','Done'].map(s=>`${s}: ${state.lifeGoals.filter(g=>g.status===s).length}`).join(' · ');$('lifeGoalStats').textContent=counts;$('lifeGoalList').innerHTML=state.lifeGoals.map(g=>`<div class="item row"><div><b>${safe(g.title)}</b><div class="muted"><span class="tag">${safe(g.status)}</span> ${safe(g.date||'No target date')}</div>${g.notes?`<div class="muted">${safe(g.notes)}</div>`:''}</div><div class="actions"><button class="secondary small" onclick="editLifeGoal('${g.id}')">Edit</button><button class="secondary small" onclick="cycleLifeGoal('${g.id}')">Update status</button><button class="danger small" onclick="deleteLifeGoal('${g.id}')">Delete</button></div></div>`).join('')||'<div class="muted">No life goals added yet.</div>';}
+function editLifeGoal(id){
+ let g=state.lifeGoals.find(x=>x.id===id);if(!g)return;
+ let title=prompt('Goal title',g.title);if(title===null)return;
+ let status=prompt('Status: Not started, In progress, or Done',g.status);
+ if(status===null)return;
+ if(!['Not started','In progress','Done'].includes(status))return toast('Choose a valid goal status');
+ let date=prompt('Target date (optional, YYYY-MM-DD)',g.date||'');if(date===null)return;
+ let notes=prompt('Notes (optional)',g.notes||'');if(notes===null)return;
+ if(!title.trim())return toast('Goal title cannot be empty');
+ Object.assign(g,{title:title.trim(),status,date,notes});save();render();toast('Life goal updated');
+}
+function cycleLifeGoal(id){let g=state.lifeGoals.find(x=>x.id===id);if(!g)return;g.status=({'Not started':'In progress','In progress':'Done','Done':'Not started'})[g.status]||'Not started';save();render();}
+function deleteLifeGoal(id){if(!confirm('Delete this life goal?'))return;state.lifeGoals=state.lifeGoals.filter(x=>x.id!==id);save();render();toast('Life goal deleted');}
+function editDebtDetails(id){let d=state.debts.find(x=>x.id===id);if(!d)return;let name=prompt('Debt name',d.name);if(name===null)return;let balance=Number(prompt('Outstanding balance',d.balance));let interest=Number(prompt('Interest rate APR (%)',d.interest||0));let minPay=Number(prompt('Minimum monthly payment',d.minPay||0));if(![balance,interest,minPay].every(Number.isFinite)||balance<0||interest<0||minPay<0)return toast('Invalid debt details');d.name=name.trim()||d.name;d.balance=balance;d.interest=interest;d.minPay=minPay;save();render();}
+
+
+function saveYearSnapshot(){let y=Number(prompt('Year label for this snapshot?',String(today.getFullYear())));if(!Number.isInteger(y)||y<1900||y>2200)return toast('Enter a valid year');let data=JSON.parse(JSON.stringify(state));data.archives=[];data.yearSnapshots=[];state.yearSnapshots=state.yearSnapshots||[];let item={id:uid(),year:y,date:iso(),data};let i=state.yearSnapshots.findIndex(x=>x.year===y);if(i>=0)state.yearSnapshots[i]=item;else state.yearSnapshots.push(item);save();render();toast('Full planner snapshot saved');}
+function renderYearSnapshots(){if(!$('yearSnapshots'))return;state.yearSnapshots=state.yearSnapshots||[];$('yearSnapshots').innerHTML=state.yearSnapshots.map(a=>`<div class="item row"><span><b>${a.year} snapshot</b><div class="muted">Saved ${safe(a.date)}</div></span><div class="actions"><button class="secondary small" onclick="restoreYearSnapshot('${a.id}')">Restore</button><button class="danger small" onclick="deleteYearSnapshot('${a.id}')">Delete</button></div></div>`).join('')||'<div class="muted">No full-year snapshots saved.</div>';}
+function restoreYearSnapshot(id){let a=(state.yearSnapshots||[]).find(x=>x.id===id);if(!a)return;if(!confirm(`Replace current planner data with the ${a.year} snapshot? Download a backup first if needed.`))return;let keep=state.yearSnapshots;state=JSON.parse(JSON.stringify(a.data));state.yearSnapshots=keep;save();render();toast('Snapshot restored');}
+function deleteYearSnapshot(id){if(!confirm('Delete this snapshot?'))return;state.yearSnapshots=(state.yearSnapshots||[]).filter(x=>x.id!==id);save();render();}
+
+</script>
+</body>
+</html>
